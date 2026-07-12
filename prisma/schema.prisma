@@ -1,0 +1,297 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Roles for RBAC
+model Role {
+  id          Int              @id @default(autoincrement())
+  name        String           @unique // e.g., 'ADMIN', 'DISPATCHER', 'DRIVER', 'MAINTENANCE'
+  description String?
+  users       User[]
+  permissions RolePermission[]
+  createdAt   DateTime         @default(now())
+}
+
+// Permissions for RBAC granularity
+model Permission {
+  id        Int              @id @default(autoincrement())
+  name      String           @unique // e.g., 'FLEET_WRITE', 'TRIP_DISPATCH'
+  roles     RolePermission[]
+  createdAt DateTime         @default(now())
+}
+
+// Join table for Many-to-Many Roles & Permissions
+model RolePermission {
+  roleId       Int
+  permissionId Int
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+// App Users
+model User {
+  id           String              @id @default(uuid())
+  email        String              @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  roleId       Int
+  role         Role                @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  status       String              @default("active") // active, inactive, suspended
+  driver       Driver?
+  notifications Notification[]
+  auditLogs    AuditLog[]
+  tripChanges  TripStatusHistory[]
+  approvedExpenses Expense[]       @relation("ApprovedExpenses")
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@index([email])
+}
+
+// Vehicle status enum mapped to database values
+enum VehicleStatus {
+  Available
+  On_Trip   @map("On Trip")
+  In_Shop   @map("In Shop")
+  Retired
+}
+
+// Vehicles
+model Vehicle {
+  id                 String           @id @default(uuid())
+  registrationNumber String           @unique
+  name               String           // e.g. Freightliner
+  model              String?          // e.g. Cascadia
+  type               String           // e.g., Heavy Duty Truck, Cargo Van
+  maxLoadCapacity    Decimal          @db.Decimal(10, 2)
+  odometer           Int              @default(0)
+  acquisitionCost    Decimal          @db.Decimal(12, 2)
+  purchaseDate       DateTime?
+  status             VehicleStatus    @default(Available)
+  trips              Trip[]
+  maintenanceLogs    MaintenanceLog[]
+  fuelLogs           FuelLog[]
+  expenses           Expense[]
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@index([status])
+}
+
+// Driver status enum mapped to database values
+enum DriverStatus {
+  Available
+  On_Trip   @map("On Trip")
+  Off_Duty  @map("Off Duty")
+  Suspended
+}
+
+// Drivers
+model Driver {
+  id                 String       @id @default(uuid())
+  userId             String?      @unique
+  user               User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name               String
+  email              String?      
+  licenseNumber      String       @unique
+  licenseCategory    String       // e.g., Class A, Class B
+  licenseExpiryDate  DateTime
+  contactNumber      String
+  address            String?
+  emergencyContact   String?
+  safetyScore        Decimal      @default(100.00) @db.Decimal(5, 2)
+  yearsOfExperience  Int          @default(0)
+  status             DriverStatus @default(Available)
+  trips              Trip[]
+  fuelLogs           FuelLog[]
+  expenses           Expense[]
+  violations         Violation[]
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  @@index([status])
+}
+
+// Trip status enum
+enum TripStatus {
+  Draft
+  Dispatched
+  Completed
+  Cancelled
+}
+
+// Trips
+model Trip {
+  id                    String              @id @default(uuid())
+  tripNumber            String              @unique
+  driverId              String
+  driver                Driver              @relation(fields: [driverId], references: [id], onDelete: Restrict)
+  vehicleId             String
+  vehicle               Vehicle             @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  status                TripStatus          @default(Draft)
+  originAddress         String
+  destinationAddress    String
+  scheduledStart        DateTime
+  scheduledEnd          DateTime
+  actualStart           DateTime?
+  actualEnd             DateTime?
+  estimatedDistanceKm   Decimal             @db.Decimal(10, 2)
+  actualDistanceKm      Decimal?            @db.Decimal(10, 2)
+  cargoType             String
+  cargoWeight           Decimal             @db.Decimal(10, 2)
+  revenue               Decimal             @default(0.00) @db.Decimal(12, 2)
+  fuelConsumed          Decimal?            @db.Decimal(10, 2)
+  notes                 String?
+  statusHistory         TripStatusHistory[]
+  expenses              Expense[]
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  @@index([status])
+}
+
+// Trip status changes history
+model TripStatusHistory {
+  id          String   @id @default(uuid())
+  tripId      String
+  trip        Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  status      String
+  changedById String?
+  changedBy   User?    @relation(fields: [changedById], references: [id], onDelete: SetNull)
+  changedAt   DateTime @default(now())
+  notes       String?
+}
+
+// Maintenance Log
+model MaintenanceLog {
+  id                String    @id @default(uuid())
+  vehicleId         String
+  vehicle           Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  maintenanceType   String    // e.g., routine, repair, inspection
+  description       String
+  cost              Decimal   @db.Decimal(10, 2) // actual cost
+  estimatedCost     Decimal   @default(0.00) @db.Decimal(10, 2)
+  status            String    @default("scheduled") // scheduled, in_progress, completed, cancelled
+  scheduledDate     DateTime  // start date
+  completedDate     DateTime? // end date
+  performedBy       String
+  workshop          String?
+  mechanic          String?
+  odometerAtService Int?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+// Fuel refueling log
+model FuelLog {
+  id              String   @id @default(uuid())
+  vehicleId       String
+  vehicle         Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  driverId        String
+  driver          Driver   @relation(fields: [driverId], references: [id], onDelete: Restrict)
+  refuelDate      DateTime
+  fuelQtyLiters   Decimal  @db.Decimal(10, 2)
+  cost            Decimal  @db.Decimal(10, 2)
+  odometerReading Int
+  fuelStation     String?
+  receiptUrl      String?
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+// Expense
+model Expense {
+  id           String    @id @default(uuid())
+  tripId       String?
+  trip         Trip?     @relation(fields: [tripId], references: [id], onDelete: SetNull)
+  vehicleId    String?
+  vehicle      Vehicle?  @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  driverId     String
+  driver       Driver    @relation(fields: [driverId], references: [id], onDelete: Restrict)
+  category     String    // toll, meal, lodging, parking, fuel, maintenance, other
+  amount       Decimal   @db.Decimal(10, 2)
+  date         DateTime
+  description  String
+  receiptUrl   String?
+  status       String    @default("pending") // pending, approved, rejected
+  approvedById String?
+  approvedBy   User?     @relation("ApprovedExpenses", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+// Documents for vehicle or driver (e.g., insurance, license)
+model Document {
+  id             String    @id @default(uuid())
+  entityType     String    // 'vehicle' or 'driver'
+  entityId       String
+  documentType   String    // insurance, registration, license, medical_card
+  documentNumber String?
+  issueDate      DateTime?
+  expiryDate     DateTime
+  fileUrl        String
+  status         String    @default("active") // active, expired, pending_renewal
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([entityType, entityId])
+}
+
+// Notifications
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      String   @default("system") // system, reminder, alert, trip_update
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+}
+
+// Audit Log
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String   // e.g. USER_LOGIN, ROLE_CHANGE
+  entityName String   // e.g. users, roles
+  entityId   String
+  oldValues  Json?
+  newValues  Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityName, entityId])
+}
+
+// Violations record for driver performance
+model Violation {
+  id          String   @id @default(uuid())
+  driverId    String
+  driver      Driver   @relation(fields: [driverId], references: [id], onDelete: Cascade)
+  type        String   // Speeding, Logbook Violation, Safety Check Fail
+  fineAmount  Decimal  @db.Decimal(10, 2)
+  date        DateTime
+  status      String   // Paid, Pending
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([driverId])
+}
