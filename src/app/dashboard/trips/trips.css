@@ -1,0 +1,162 @@
+/* Trip Management Stylesheet */
+
+.tripsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Timeline lifecycle progress tracker */
+.statusTimelineContainer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  padding: 1.5rem 2rem;
+  margin-bottom: 1rem;
+}
+
+.statusTimelineLine {
+  position: absolute;
+  top: 50%;
+  left: 3rem;
+  right: 3rem;
+  height: 4px;
+  background: var(--border-muted);
+  transform: translateY(-50%);
+  z-index: 1;
+}
+
+.statusTimelineActiveLine {
+  position: absolute;
+  top: 50%;
+  left: 3rem;
+  height: 4px;
+  background: var(--primary);
+  transform: translateY(-50%);
+  z-index: 2;
+  transition: width 0.4s ease;
+}
+
+.statusStep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
+  z-index: 3;
+}
+
+.statusStepCircle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 2px solid var(--border-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  transition: all 0.3s ease;
+}
+
+.statusStepCircleActive {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 0 10px var(--primary-glow);
+}
+
+.statusStepCircleCompleted {
+  background: var(--color-success);
+  border-color: var(--color-success);
+  color: #ffffff;
+}
+
+.statusStepLabel {
+  font-size: 0.775rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.statusStepLabelActive {
+  color: var(--primary);
+}
+
+/* Map visual layout */
+.mapPlaceholderWrapper {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  background: rgba(255, 255, 255, 0.01);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.mapHubNode {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.mapHubIcon {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2.5px solid var(--bg-card);
+  box-shadow: 0 0 8px var(--primary);
+}
+
+.mapHubLabel {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--text-main);
+  background: rgba(0, 0, 0, 0.65);
+  padding: 0.15rem 0.35rem;
+  border-radius: 4px;
+}
+
+/* Live progress bar */
+.liveProgressOuter {
+  width: 100%;
+  height: 12px;
+  background: var(--border-muted);
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+}
+
+.liveProgressInner {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary) 0%, var(--color-success) 100%);
+  border-radius: 6px;
+  transition: width 0.5s ease;
+}
+
+/* Form selects warnings */
+.warningBannerRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  color: var(--color-warning);
+  border-radius: 8px;
+  font-size: 0.775rem;
+  font-weight: 600;
+  margin-top: 0.25rem;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

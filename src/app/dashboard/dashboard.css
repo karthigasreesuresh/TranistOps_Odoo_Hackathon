@@ -1,0 +1,420 @@
+/* Executive Dashboard Stylesheet */
+
+.dashboardContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Header & Controls */
+.dashboardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.headerLeft h1 {
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.25rem;
+}
+
+.headerLeft p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.refreshButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text-main);
+  transition: all 0.2s ease;
+  backdrop-filter: blur(10px);
+}
+
+.refreshButton:hover {
+  border-color: var(--primary);
+  box-shadow: 0 0 10px var(--primary-glow);
+}
+
+.refreshingIcon {
+  animation: spin 1s linear infinite;
+}
+
+/* Filters Panel */
+.filtersPanel {
+  padding: 1.25rem;
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filterGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  flex: 1;
+  min-width: 160px;
+}
+
+.filterLabel {
+  font-size: 0.725rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.filterSelect, .filterInput {
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-muted);
+  background: var(--bg-app);
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+  width: 100%;
+}
+
+.filterInput:focus, .filterSelect:focus {
+  border-color: var(--primary);
+  background: var(--bg-card);
+}
+
+/* KPI Sections */
+.kpiSectionTitle {
+  font-size: 0.875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+  padding-left: 0.25rem;
+  border-left: 3px solid var(--primary);
+}
+
+.kpisGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.kpiCard {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.kpiCard::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--primary);
+}
+
+.kpiCardBlue::after { background: var(--primary); }
+.kpiCardGreen::after { background: var(--color-success); }
+.kpiCardOrange::after { background: var(--color-warning); }
+.kpiCardRed::after { background: var(--color-danger); }
+
+.kpiHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.kpiLabel {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kpiIcon {
+  opacity: 0.8;
+}
+
+.kpiBody {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.kpiValue {
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.1;
+}
+
+.kpiFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+}
+
+.trendContainer {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.trendUp { color: var(--color-success); }
+.trendDown { color: var(--color-danger); }
+
+.sparklineWrapper {
+  width: 70px;
+  height: 20px;
+}
+
+/* Charts Layout Grid */
+.chartsSectionGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+@media (max-width: 1200px) {
+  .chartsSectionGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .chartsSectionGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.chartCard {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-height: 320px;
+}
+
+.chartHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chartTitle {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.chartBody {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+}
+
+/* Multi-column list grids */
+.listsSectionGrid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 1.5rem;
+}
+
+@media (max-width: 1024px) {
+  .listsSectionGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.listCard {
+  padding: 1.5rem;
+}
+
+.listHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+
+.listTitle {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+/* Alerts System panel styles */
+.alertsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.alertCard {
+  padding: 1rem;
+  display: flex;
+  gap: 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  backdrop-filter: blur(10px);
+}
+
+.alertLeft {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.alertRight {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.alertLabel {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.alertDesc {
+  font-size: 0.725rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+/* Custom Alert States colors */
+.alertFleet { border-left: 3px solid var(--primary); }
+.alertFleet .alertLeft { background: var(--primary-glow); color: var(--primary); }
+
+.alertMaint { border-left: 3px solid var(--color-warning); }
+.alertMaint .alertLeft { background: var(--color-warning-bg); color: var(--color-warning); }
+
+.alertLicense { border-left: 3px solid var(--color-danger); }
+.alertLicense .alertLeft { background: var(--color-danger-bg); color: var(--color-danger); }
+
+.alertExpense { border-left: 3px solid var(--color-info); }
+.alertExpense .alertLeft { background: var(--color-info-bg); color: var(--color-info); }
+
+/* Table styling adjustments */
+.dashboardTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.85rem;
+}
+
+.dashboardTable th {
+  padding: 0.65rem 0.75rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border-muted);
+}
+
+.dashboardTable td {
+  padding: 0.875rem 0.75rem;
+  border-bottom: 1px solid var(--border-muted);
+}
+
+.dashboardTable tr:last-child td {
+  border-bottom: none;
+}
+
+.statusIndicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dotActive { background-color: var(--color-success); }
+.dotInShop { background-color: var(--color-warning); }
+.dotOnTrip { background-color: var(--primary); }
+.dotDraft { background-color: var(--text-muted); }
+.dotRetired { background-color: var(--color-danger); }
+
+/* Quick Actions grid widget */
+.quickActionsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+.quickActionBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem 0.5rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-sm);
+  color: var(--text-main);
+  text-decoration: none;
+  font-size: 0.775rem;
+  font-weight: 600;
+  transition: all 0.25s ease;
+  text-align: center;
+  backdrop-filter: blur(10px);
+}
+
+.quickActionBtn:hover {
+  border-color: var(--primary);
+  background: var(--bg-app);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--primary-glow);
+}
+
+.quickActionIcon {
+  color: var(--primary);
+}
+
